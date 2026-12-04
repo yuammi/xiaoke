@@ -1,0 +1,30 @@
+title = "XiaoKe credential checks"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "xiaoke-cas-ticket"
+description = "CAS authentication ticket"
+regex = '''(?i)\b((?:TGT|ST)-[0-9]+-[A-Za-z0-9_-]{24,})\b'''
+secretGroup = 1
+
+[[rules]]
+id = "xiaoke-session-cookie"
+description = "Long hexadecimal hardcoded Java session value"
+regex = '''(?i)\bJSESSIONID=([0-9a-f]{26,})\b'''
+secretGroup = 1
+entropy = 3
+
+[[rules]]
+id = "xiaoke-real-credential-file"
+description = "Private signing material or environment file"
+path = '''(?i)(?:^|/)(?:\.env\.local|signing\.env|[^/]+\.(?:jks|keystore|p12|key))$'''
+
+# Only the verified, synthetic password fixture, never the whole test directory.
+[[allowlists]]
+description = "Known synthetic HAR privacy test input"
+condition = "AND"
+paths = ['''(?:^|/)app/src/testDebug/java/cn/wust/campus/guard/DebugExportPrivacyGuardTest\.kt$''']
+regexTarget = "line"
+regexes = ['''^\s*\.add\("password", "SYNTHETIC_PASS_123"\)\s*$''']
